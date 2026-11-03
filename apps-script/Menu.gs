@@ -41,18 +41,16 @@ function onOpenMenu(e) {
   const ui = SpreadsheetApp.getUi();
 
   ui.createMenu('⚡ WM Inventario')
+    // ── Arriba, sin entrar a ningún submenú: lo que más se usa ─────
+    .addItem('📸 Registrar estado ahora',             'mnu_registrarEstado')
+    .addItem('🗂️ Ordenar hojas e índice',             'mnu_ordenarLibro')
+    .addItem('🔗 Abrir el dashboard',                 'mnu_abrirDashboard')
+    .addSeparator()
+
     // ── Lo de todos los días ──────────────────────────────────────
     .addSubMenu(ui.createMenu('📋 Publicación')
       .addItem('📋 Refrescar lista de no publicados', 'mnu_refrescarNoPub')
       .addItem('💰 ¿Dónde está el dinero parado?',    'mnu_resumenPub'))
-
-    .addSubMenu(ui.createMenu('📊 Estado')
-      .addItem('📈 Avance del barrido',               'mnu_progreso')
-      .addItem('📞 Llamadas usadas hoy',              'mnu_consumo')
-      .addItem('⏱ Triggers activos (mi cuenta)',      'mnu_triggers')
-      // Solo LEE: no muestra el hash ni permite cambiar nada.
-      .addItem('🔐 Seguridad del dashboard',          'mnu_estadoPassword')
-      .addItem('📸 Registrar estado ahora',           'mnu_registrarEstado'))
 
     .addSubMenu(ui.createMenu('🔄 Sincronizar')
       .addItem('🔄 Catálogo + WFS  (~80 seg)',        'mnu_syncMain')
@@ -60,9 +58,12 @@ function onOpenMenu(e) {
       .addSeparator()
       .addItem('📚 Forzar catálogo completo ahora',   'mnu_forzarCatalogo'))
 
-    .addSeparator()
-    .addItem('🗂️ Ordenar hojas e índice',             'mnu_ordenarLibro')
-    .addItem('🔗 Abrir el dashboard',                 'mnu_abrirDashboard')
+    .addSubMenu(ui.createMenu('📊 Estado')
+      .addItem('📈 Avance del barrido',               'mnu_progreso')
+      .addItem('📞 Llamadas usadas hoy',              'mnu_consumo')
+      .addItem('⏱ Triggers activos (mi cuenta)',      'mnu_triggers')
+      // Solo LEE: no muestra el hash ni permite cambiar nada.
+      .addItem('🔐 Seguridad del dashboard',          'mnu_estadoPassword'))
     .addSeparator()
 
     // ── Lo que se usa poco ────────────────────────────────────────

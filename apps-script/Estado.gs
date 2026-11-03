@@ -160,6 +160,7 @@ function registrarEstado_(origen, nota) {
     return v;
   } catch (e) {
     Logger.log('Estado: no se pudo registrar: ' + e.message);
+    try { logRun_('ESTADO', 0, 0, 'ERROR: no se pudo registrar el estado: ' + e.message); } catch (e2) {}
     return null;
   }
 }
