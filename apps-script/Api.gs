@@ -832,18 +832,6 @@ function limpiarMarcaDeCuota() {
   Logger.log('✅ Marca y contador limpiados para esta cuenta.');
 }
 
-/**
- * Migración: borra los rastros viejos que quedaron en ScriptProperties.
- * Ahí bloqueaban a todas las cuentas por igual.
- */
-function migrarContadoresAUsuario() {
-  const s = PropertiesService.getScriptProperties();
-  ['CUOTA_AGOTADA_DIA', WM_CONFIG.PROP_FETCH_COUNT, WM_CONFIG.PROP_FETCH_DATE]
-    .forEach(function(k){ s.deleteProperty(k); });
-  Logger.log('✅ Contadores globales eliminados.');
-  Logger.log('   Desde ahora cada cuenta lleva su propia cuenta de llamadas.');
-}
-
 function num_(v) {
   if (v === null || v === undefined || v === '') return 0;
   const n = Number(v);

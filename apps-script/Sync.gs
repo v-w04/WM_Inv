@@ -82,6 +82,7 @@ function syncMain() {
                  'ceros falsos sobre mercancía real. Se salta la corrida.');
       logRun_('syncMain', 0, ((Date.now() - t0) / 1000).toFixed(1),
               'SALTADA: WFS incompleto (' + wfsList.length + '/' + ultimoWfs + ')');
+      registrarEstado_('syncMain', 'saltada: WFS incompleto');
       return { skipped: true, reason: 'WFS incompleto' };
     }
 
@@ -250,6 +251,7 @@ function syncMain() {
                  'No alcanza para escribir con seguridad. Se salta la escritura.');
       logRun_('syncMain', 0, (usados / 1000).toFixed(1),
               'SALTADA: sin tiempo para escribir');
+      registrarEstado_('syncMain', 'saltada: sin tiempo');
       return { skipped: true, reason: 'sin tiempo para escribir' };
     }
 
@@ -337,6 +339,7 @@ function syncMain() {
                ' · quedan ' + fetchRestantes_() + ' llamadas hoy');
     logRun_('syncMain', rows.length, elapsed,
             conWfs + ' en WFS' + (tocaCatalogo ? ' · catálogo completo' : ' · solo WFS') + notaLlegadas);
+    registrarEstado_('syncMain', tocaCatalogo ? 'catálogo completo' : 'solo WFS');
     return {
       count: rows.length, wfs: conWfs, elapsedSec: elapsed,
       catalogoCompleto: tocaCatalogo,
@@ -682,14 +685,6 @@ function syncRegularChunk() {
     lock.releaseLock();
   }
 }
-
-/* ============================================================
-   Barrido — sin cursor
-   ============================================================
-   El barrido ya no lleva posición: cada corrida busca las filas
-   que le faltan. Estas funciones quedan por compatibilidad.
-   ============================================================ */
-function getInvCursor_() { return 0; }
 
 /**
  * Vacia el inventario PROPIO de la hoja maestra para forzar un barrido
@@ -1109,200 +1104,6 @@ function writeMasterSheet_(rows) {
   }
 
   SpreadsheetApp.flush();
-}
-
-/**
- * Prepara la hoja de inventario normal con la misma lista y orden de SKUs
- * que el master. Conserva las cantidades ya obtenidas de los SKUs que siguen existiendo.
- */
-/**
- * Prepara la hoja de inventario normal con la lista de SKUs del master.
- * Conserva las cantidades ya obtenidas.
- * @return {boolean} true si la lista de SKUs cambió (hay que reiniciar el cursor)
- */
-/* ⚠ SIN USO desde 1.3 (30/09/2026). Generaba la hoja "Inv_Normal",
-   que ya no existe en el flujo: sus escrituras se perdian en silencio y
-   el barrido se mudo a la hoja maestra. Se deja por historia; NO volver
-   a llamarla sin leer antes la seccion 1.3 de wm-inv-arquitectura.md. */
-function ensureRegularSheet_(skus, excluidos) {
-  const sh = getSheet_(WM_CONFIG.SHEET_REGULAR);
-  const headers = ['sku', 'cantidad', 'unidad', 'revisadoEn'];
-  const nExcluidos = Number(excluidos) || 0;
-
-  // Conserva por SKU lo ya consultado. Si un SKU sigue existiendo,
-  // su cantidad y su fecha se mantienen aunque cambie de posición.
-  const previo = {};
-  const previoOrden = [];
-  const lastRow = sh.getLastRow();
-
-  if (lastRow > 1) {
-    const old = sh.getRange(2, 1, lastRow - 1, 4).getValues();
-    old.forEach(function(r){
-      const s = String(r[D_.SKU] || '').trim();
-      if (s) { previo[s] = [r[D_.CANT], r[D_.UNI], r[D_.REV]]; previoOrden.push(s); }
-    });
-  }
-
-  /* ── Reja: no podar esta hoja con una lista corta ───────────
-     Esta es la hoja cara. Sus cantidades cuestan una llamada HTTP
-     por SKU y ~9 horas de barrido para rehacerse. Si `skus` viene
-     corta, los SKUs ausentes pierden su cantidad y hay que volver
-     a pagarlas todas.
-     syncMain ya valida el catálogo antes de llegar aquí, pero esta
-     función también se puede llamar desde otro lado: la reja vive
-     donde está el daño, no donde está el llamador.                  */
-  /* Los SKUs que se quitaron a propósito (BLOQUEADO) se suman de vuelta
-     antes de comparar. Si no, la primera vez que se bloquean 1,000 SKUs
-     la reja lee "llegaron 2,271 de 3,271" y se niega para siempre: la
-     función quedaría rota justo por hacer su trabajo.
-     Lo que la reja sigue atrapando es el caso real de peligro: una
-     lista corta que NADIE pidió recortar.                              */
-  const previoN = Object.keys(previo).length;
-  if (previoN && (skus.length + nExcluidos) < previoN * 0.95) {
-    Logger.log('  ⛔ ensureRegularSheet_: llegaron ' + skus.length +
-               ' SKUs (+' + nExcluidos + ' excluidos a propósito) contra ' +
-               previoN + ' que ya tenían dato. No se poda la hoja; se deja ' +
-               'como está.');
-    return;
-  }
-
-  /* Si la lista no cambio, no se toca la hoja.
-     syncMain corre cada 15 min. Reescribir el bloque completo 96 veces al
-     dia para dejarlo identico no aporta nada, y es la otra via por la que
-     se perdia el avance del barrido: dos escrituras grandes peleando por
-     el mismo rango. La lista solo cambia cuando cambia el catalogo o la
-     hoja "Bloqueados".                                                  */
-  let igual = previoOrden.length === skus.length;
-  if (igual) {
-    for (let i = 0; i < skus.length; i++) {
-      if (previoOrden[i] !== skus[i]) { igual = false; break; }
-    }
-  }
-  if (igual) {
-    Logger.log('  = Inv_Normal: la lista no cambio (' + skus.length +
-               ' SKUs). No se reescribe.');
-    return;
-  }
-
-  if (nExcluidos) {
-    Logger.log('  ℹ Barrido: ' + nExcluidos + ' SKUs BLOQUEADOS fuera de la ' +
-               'cola. Quedan ' + skus.length + ' por barrer.');
-  }
-
-  const values = [headers].concat(skus.map(function(s){
-    const p = previo[s];
-    return p ? [s, p[0], p[1], p[2]] : [s, '', '', ''];
-  }));
-
-  // Igual que arriba: solo datos, sin tocar el formato de la hoja.
-  // La única excepción es la columna A como texto: hay SKUs que son
-  // puros dígitos y Sheets los convierte a número, perdiendo ceros
-  // iniciales — y entonces la consulta a Walmart falla.
-  //
-  // Y como en writeMasterSheet_: se escribe ENCIMA y se limpia el
-  // sobrante al final. Nunca hay un instante con la hoja vacía.
-  // Antes, un clearContents()+flush() aquí podía dejar Inv_Normal en
-  // cero, y eso costaba 3,300 llamadas y 9 horas recuperarlo.
-  const colSku = sh.getRange(1, 1, Math.max(values.length, 2), 1);
-  if (colSku.getNumberFormat() !== '@') colSku.setNumberFormat('@');
-
-  sh.getRange(1, 1, values.length, 4).setValues(values);
-
-  if (lastRow > values.length) {
-    sh.getRange(values.length + 1, 1, lastRow - values.length, 4).clearContent();
-  }
-  SpreadsheetApp.flush();
-}
-
-/**
- * Copia el inventario propio a las columnas correspondientes de la hoja
- * principal, y recalcula stockTotal.
- *
- * Sin esto, Inventario se quedaría con el dato viejo hasta el siguiente
- * syncMain. Toca SOLO tres columnas — no reescribe la hoja entera.
- *
- * @param {Array} datosRegular filas [sku, cantidad, unidad, revisadoEn]
- */
-/* ⚠ SIN USO desde 1.3: el barrido ya escribe directo en la hoja
-   maestra, asi que no hay nada que reflejar de una hoja a otra.      */
-function actualizarStockEnMaster_(datosRegular) {
-  try {
-    const sh = getSpreadsheet_().getSheetByName(WM_CONFIG.SHEET_MASTER);
-    if (!sh) return;
-    const last = sh.getLastRow();
-    if (last < 2) return;
-
-    // Las posiciones se leen del encabezado REAL de la hoja, no de la
-    // constante: si el modo WFS cambia o alguien mueve una columna,
-    // esto sigue escribiendo en el lugar correcto en vez de corromper datos.
-    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]
-                   .map(function(h){ return String(h).trim(); });
-    const cSku   = head.indexOf('sku') + 1;
-    const cWfs   = head.indexOf('wfsDisponible') + 1;
-    const cProp  = head.indexOf('invNormal') + 1;
-    const cTotal = head.indexOf('stockTotal') + 1;
-    const cRev   = head.indexOf('invRevisado') + 1;
-    if (cSku < 1 || cWfs < 1 || cProp < 1 || cTotal < 1 || cRev < 1) {
-      Logger.log('  ⚠ El encabezado de "' + WM_CONFIG.SHEET_MASTER +
-                 '" no tiene las columnas de stock. Se salta la actualización.');
-      return;
-    }
-
-    // Mapa de lo recién consultado
-    const nuevo = {};
-    datosRegular.forEach(function(r){
-      const s = String(r[D_.SKU] || '').trim();
-      if (s) nuevo[s] = { cant: r[D_.CANT], rev: r[D_.REV] };
-    });
-
-    const n = last - 1;
-    const skus = sh.getRange(2, cSku, n, 1).getValues();
-    const wfs  = sh.getRange(2, cWfs, n, 1).getValues();
-
-    const salida = [];
-    let cambios = 0;
-
-    for (let i = 0; i < n; i++) {
-      const s = String(skus[i][0] || '').trim();
-      const d = nuevo[s];
-      const wfsQty = Number(wfs[i][0]) || 0;
-
-      if (d && d.cant !== '' && d.cant !== null) {
-        const propio = Number(d.cant);
-        salida.push([propio, wfsQty + propio, d.rev || '']);
-        cambios++;
-      } else if (d) {
-        salida.push(['', wfsQty, '']);
-      } else {
-        salida.push([null, null, null]);   // null = no tocar
-      }
-    }
-
-    if (!cambios) return;
-
-    // Escribir las tres columnas juntas si son contiguas; si no, una por una
-    if (cTotal === cProp + 1 && cRev === cProp + 2) {
-      const actuales = sh.getRange(2, cProp, n, 3).getValues();
-      for (let i = 0; i < n; i++) {
-        if (salida[i][0] === null) salida[i] = actuales[i];
-      }
-      sh.getRange(2, cProp, n, 3).setValues(salida);
-    } else {
-      const cols = [cProp, cTotal, cRev];
-      cols.forEach(function(col, j){
-        const actual = sh.getRange(2, col, n, 1).getValues();
-        const vals = salida.map(function(r, i){
-          return [r[j] === null ? actual[i][0] : r[j]];
-        });
-        sh.getRange(2, col, n, 1).setValues(vals);
-      });
-    }
-    SpreadsheetApp.flush();
-
-  } catch (e) {
-    // No es crítico: el siguiente syncMain lo corrige
-    Logger.log('  ⚠ No se pudo reflejar el stock en la hoja principal: ' + e.message);
-  }
 }
 
 /* ============================================================

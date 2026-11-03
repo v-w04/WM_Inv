@@ -51,7 +51,8 @@ function onOpenMenu(e) {
       .addItem('📞 Llamadas usadas hoy',              'mnu_consumo')
       .addItem('⏱ Triggers activos (mi cuenta)',      'mnu_triggers')
       // Solo LEE: no muestra el hash ni permite cambiar nada.
-      .addItem('🔐 Seguridad del dashboard',          'mnu_estadoPassword'))
+      .addItem('🔐 Seguridad del dashboard',          'mnu_estadoPassword')
+      .addItem('📸 Registrar estado ahora',           'mnu_registrarEstado'))
 
     .addSubMenu(ui.createMenu('🔄 Sincronizar')
       .addItem('🔄 Catálogo + WFS  (~80 seg)',        'mnu_syncMain')
@@ -84,17 +85,13 @@ function onOpenMenu(e) {
       .addSeparator()
       .addSubMenu(ui.createMenu('🧰 Avanzado')
         .addItem('🧪 Probar todos los endpoints',     'mnu_diagEndpoints')
-        .addItem('📄 Probar paginación del catálogo', 'mnu_diagPaginacion')
-        .addItem('🔎 ¿Hay reporte masivo?  (ahorro)', 'mnu_diagReportes')
-        .addItem('🔎 Reportes — ronda 2',             'mnu_diagReportes2')
-        .addItem('🔎 Reportes — ¿qué trae adentro?',  'mnu_diagReportes3')))
+        .addItem('📄 Probar paginación del catálogo', 'mnu_diagPaginacion')))
 
     .addSubMenu(ui.createMenu('🛠 Mantenimiento')
       .addItem('🧩 Reintentar WFS avanzado',          'mnu_resetWfs')
       .addItem('🔁 Reiniciar barrido desde cero',     'mnu_reiniciarBarrido')
       .addItem('🧮 Reiniciar contador de llamadas',   'mnu_reiniciarContador')
-      .addItem('🧹 Quitar marca de cuota agotada',    'mnu_limpiarCuota')
-      .addItem('🧹 Limpiar contadores viejos (1 vez)','mnu_migrarContadores'))
+      .addItem('🧹 Quitar marca de cuota agotada',    'mnu_limpiarCuota'))
 
     .addToUi();
 }
@@ -188,6 +185,19 @@ function mnu_progreso() {
   } catch (e) {
     dialogo_('❌ Error', String(e.message));
   }
+}
+
+/** Agrega una fila a la hoja Estado con las cuentas de este momento. */
+function mnu_registrarEstado() {
+  const v = registrarEstado_('menu', '');
+  if (!v) { dialogo_('❌ Estado', 'No se pudo registrar. Revisa Sync_Log o intenta de nuevo.'); return; }
+  dialogo_('📸 Estado registrado',
+    'Inventario: ' + v.inventario + '   (publicados ' + v.publicados +
+    ', sin publicar ' + v.noPublicados + ', problema ' + v.systemProblem + ')\n' +
+    'Bloqueados: ' + v.bloqueadosHoja + '   WFS: ' + v.esWFS + '\n' +
+    'CVA: ' + v.cvaSkus + ' SKUs, ' + v.cvaBases + ' sin el -MSI\n' +
+    'Errores en las ultimas 24 h: ' + v.erroresLog24h + '\n\n' +
+    'Quedo arriba en la hoja ' + ESTADO_HOJA + '.');
 }
 
 function mnu_consumo() {
@@ -315,36 +325,6 @@ function mnu_diagPaginacion() {
 function mnu_estadoPassword() {
   try {
     mostrarTexto_('Seguridad del dashboard', verEstadoPassword());
-  } catch (e) {
-    dialogo_('❌ Error', String(e.message));
-  }
-}
-
-// Los diagnósticos se muestran EN PANTALLA, no en el registro de
-// ejecuciones. Mandar a la usuaria al editor de Apps Script cada vez
-// que quiere leer un resultado es hacerle dar una vuelta de más.
-function mnu_diagReportes() {
-  aviso_('Buscando reporte masivo…', 15);
-  try {
-    mostrarTexto_('¿Hay reporte masivo?', diagnosticarReportes());
-  } catch (e) {
-    dialogo_('❌ Error', String(e.message));
-  }
-}
-
-function mnu_diagReportes2() {
-  aviso_('Explorando la API de reportes…', 25);
-  try {
-    mostrarTexto_('Reportes — ronda 2', diagnosticarReportes2());
-  } catch (e) {
-    dialogo_('❌ Error', String(e.message));
-  }
-}
-
-function mnu_diagReportes3() {
-  aviso_('Abriendo un reporte de inventario…', 30);
-  try {
-    mostrarTexto_('¿Qué trae el reporte?', diagnosticarReportes3());
   } catch (e) {
     dialogo_('❌ Error', String(e.message));
   }
@@ -528,16 +508,6 @@ function mnu_limpiarCuota() {
   limpiarMarcaDeCuota();
   reiniciarContadorFetch();
   aviso_('Marca quitada y contador en cero.', 5);
-}
-
-function mnu_migrarContadores() {
-  migrarContadoresAUsuario();
-  dialogo_('✅ Contadores limpiados',
-    'Los contadores viejos estaban guardados a nivel script, así que una\n' +
-    'cuenta que agotara su cuota bloqueaba a todas las demás.\n\n' +
-    'Ya no. Cada cuenta lleva su propia cuenta de llamadas, que es como\n' +
-    'Google la cobra en realidad.\n\n' +
-    'Esto se corre una sola vez.');
 }
 
 /** Revisa que cada hoja traiga los encabezados que el sync necesita (Columnas.gs). */

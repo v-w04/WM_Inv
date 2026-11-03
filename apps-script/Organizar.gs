@@ -58,6 +58,9 @@ function orgHojas_() {
      'Tu hoja: SKUs que decidiste no consultar mas (BLOQUEADO, MAL_PUBLICADO, REPUBLICADO). El motivo lo llena solo el script con lo que dice Walmart',
      'Manual (tu) + motivo automatico', true],
 
+    [ESTADO_HOJA, 'SISTEMA',
+     'Foto del dashboard: una fila por corrida con totales, WFS, bloqueados, CVA, llamadas y errores. La mas nueva va arriba (fila 2). Es lo que lee Claude para reportar',
+     'Auto, con cada sync de catalogo + WFS (y menu: Registrar estado ahora)', false],
     [WM_CONFIG.SHEET_LOG, 'SISTEMA',
      'Bitacora de cada corrida del sync: hora, filas, segundos y nota. Se poda sola cuando pasa de ' + WM_CONFIG.LOG_MAX_FILAS + ' filas',
      'Auto', false]
@@ -77,6 +80,7 @@ var ORG_GUIA_MENU = [
   ['📊 Estado', '📞 Llamadas usadas hoy', 'Cuantas llamadas a la API van hoy y cuantas quedan (contador de la cuenta que abre el menu).', 'Si el sync se saltea por presupuesto', 'A VECES'],
   ['📊 Estado', '⏱ Triggers activos (mi cuenta)', 'Lista los triggers de TU cuenta de Google. Si el sync lo instalo otra cuenta, aqui sale vacio y es normal.', 'Si dudas de que algo este corriendo', 'SOPORTE'],
   ['📊 Estado', '🔐 Seguridad del dashboard', 'Dice si el dashboard tiene contrasena puesta (solo lee, no muestra nada secreto).', 'Para confirmar que esta protegido', 'SOPORTE'],
+  ['📊 Estado', '📸 Registrar estado ahora', 'Agrega una fila arriba de la hoja Estado con las cuentas de este momento (totales, WFS, bloqueados, CVA, errores). El sync ya lo hace solo.', 'Si quieres la foto ya, sin esperar al sync', 'A VECES'],
 
   ['🔄 Sincronizar', '🔄 Catálogo + WFS  (~80 seg)', 'Baja el catalogo de Walmart y el stock de WFS y actualiza la hoja Inventario. Es lo mismo que hace solo el trigger.', 'Cuando quieras datos frescos ya', 'A VECES'],
   ['🔄 Sincronizar', '📦 Inventario propio  (un lote)', 'Consulta el inventario propio de un lote de SKUs (los nuevos primero, luego los mas viejos).', 'Normalmente solo (cada 30 min)', 'A VECES'],
@@ -96,15 +100,11 @@ var ORG_GUIA_MENU = [
 
   ['🩺 Diagnóstico › 🧰 Avanzado', '🧪 Probar todos los endpoints', 'Prueba cada endpoint de Walmart que usa el dashboard.', 'Si algo de Walmart deja de contestar', 'SOPORTE'],
   ['🩺 Diagnóstico › 🧰 Avanzado', '📄 Probar paginación del catálogo', 'Prueba que el catalogo se baje completo, pagina por pagina.', 'Si faltan SKUs en Inventario', 'SOPORTE'],
-  ['🩺 Diagnóstico › 🧰 Avanzado', '🔎 ¿Hay reporte masivo?  (ahorro)', 'Busca si Walmart ofrece un reporte masivo para ahorrar llamadas.', 'Solo para investigar', 'SOPORTE'],
-  ['🩺 Diagnóstico › 🧰 Avanzado', '🔎 Reportes — ronda 2', 'Segunda prueba de reportes masivos de Walmart.', 'Solo para investigar', 'SOPORTE'],
-  ['🩺 Diagnóstico › 🧰 Avanzado', '🔎 Reportes — ¿qué trae adentro?', 'Muestra que columnas trae un reporte masivo de Walmart.', 'Solo para investigar', 'SOPORTE'],
 
   ['🛠 Mantenimiento', '🧩 Reintentar WFS avanzado', 'Vuelve a probar el endpoint avanzado de WFS (agrega columnas de analitica si Walmart ya lo habilito).', 'Si Walmart habilita WFS avanzado', 'SOPORTE'],
   ['🛠 Mantenimiento', '🔁 Reiniciar barrido desde cero', 'Deja todos los SKUs como pendientes de consultar inventario. Gasta llamadas.', 'Casi nunca', 'CUIDADO'],
   ['🛠 Mantenimiento', '🧮 Reiniciar contador de llamadas', 'Pone en cero el contador de llamadas del dia.', 'Solo si el contador quedo mal', 'CUIDADO'],
-  ['🛠 Mantenimiento', '🧹 Quitar marca de cuota agotada', 'Quita la marca que dice que Google agoto la cuota del dia.', 'Cuando ya paso la cuota y el sync sigue saltando', 'SOPORTE'],
-  ['🛠 Mantenimiento', '🧹 Limpiar contadores viejos (1 vez)', 'Migra contadores de una version anterior.', 'Una sola vez', 'SOPORTE']
+  ['🛠 Mantenimiento', '🧹 Quitar marca de cuota agotada', 'Quita la marca que dice que Google agoto la cuota del dia.', 'Cuando ya paso la cuota y el sync sigue saltando', 'SOPORTE']
 ];
 
 /** Posiciones dentro de cada fila del registro y de la guia (listas en memoria, no columnas de una hoja). */
@@ -158,7 +158,7 @@ function orgEsTemporal_(nombre) {
 /** Hojas que el sistema usa: protegidas del proyecto + registro + las dos de guía. */
 function orgProtegidas_() {
   var s = {};
-  [WM_CONFIG.SHEET_MASTER, WM_CONFIG.SHEET_REGULAR, WM_CONFIG.SHEET_LOG, WM_CONFIG.SHEET_BLOQUEADOS,
+  [WM_CONFIG.SHEET_MASTER, WM_CONFIG.SHEET_LOG, WM_CONFIG.SHEET_BLOQUEADOS,
    WM_CONFIG.SHEET_NOPUB, WM_CONFIG.SHEET_LLEGADAS].forEach(function (n) { if (n) s[n] = true; });
   orgHojas_().forEach(function (f) { s[f[ORG_F.NOMBRE]] = true; });
   s[ORG_INDICE] = true; s[ORG_GUIA] = true;
