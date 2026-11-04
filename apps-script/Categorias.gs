@@ -24,6 +24,8 @@
  * no gasta llamadas.
  */
 
+var CATEGORIAS_VOTO_FAMILIA_ = false;
+
 var SHELF_NO_DEPTO_ = {
   'UNNAV': 1, 'CAMPANAS': 1, 'LANDING PAGES': 1, 'BODEGA AURRERA': 1,
   'TRADE-OD': 1, 'JUGUETILANDIA': 1, 'POR DEFECTO': 1
@@ -50,6 +52,12 @@ function corregirShelf_(items) {
   items.forEach(function (it) {
     if (!it.shelfWalmart) it.shelfWalmart = it.shelf || '';   // lo de Walmart, intacto
   });
+
+  /* DESACTIVADO 4-nov: el voto por familia solo repartia el error entre
+     hermanos y no asigna bien el departamento. Mientras se define la tabla
+     productType -> departamento (hoja editable), shelf queda EXACTO como lo
+     manda Walmart y solo se guarda la copia en shelfWalmart.            */
+  if (!CATEGORIAS_VOTO_FAMILIA_) return 0;
 
   var fam = {}, porTipo = {};
   items.forEach(function (it) {
