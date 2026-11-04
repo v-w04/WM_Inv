@@ -58,6 +58,9 @@ function orgHojas_() {
      'Tu hoja: SKUs que decidiste no consultar mas (BLOQUEADO, MAL_PUBLICADO, REPUBLICADO). El motivo lo llena solo el script con lo que dice Walmart',
      'Manual (tu) + motivo automatico', true],
 
+    [TAXONOMIA_HOJA, 'SISTEMA',
+     'Categoria oficial de Walmart por tipo de producto (categoria, grupo, productType, departamento). La baja el menu Probar taxonomia; de aqui saldra el shelf',
+     'Menu: Diagnostico > Avanzado > Probar taxonomia', false],
     [ESTADO_HOJA, 'SISTEMA',
      'Foto del dashboard: una fila por corrida con totales, WFS, bloqueados, CVA, llamadas y errores. La mas nueva va arriba (fila 2). Es lo que lee Claude para reportar',
      'Auto, con cada sync de catalogo + WFS (y menu: Registrar estado ahora)', false],
@@ -100,6 +103,7 @@ var ORG_GUIA_MENU = [
 
   ['🩺 Diagnóstico › 🧰 Avanzado', '🧪 Probar todos los endpoints', 'Prueba cada endpoint de Walmart que usa el dashboard.', 'Si algo de Walmart deja de contestar', 'SOPORTE'],
   ['🩺 Diagnóstico › 🧰 Avanzado', '📄 Probar paginación del catálogo', 'Prueba que el catalogo se baje completo, pagina por pagina.', 'Si faltan SKUs en Inventario', 'SOPORTE'],
+  ['🩺 Diagnóstico › 🧰 Avanzado', '🗂️ Probar taxonomía de categorías', 'Pide a Walmart su lista oficial de categorías por tipo de producto y la guarda en la hoja Categorias_Walmart. Gasta 1 o 2 llamadas. No cambia nada más.', 'Una vez, para saber si Walmart la entrega', 'SOPORTE'],
 
   ['🛠 Mantenimiento', '🧩 Reintentar WFS avanzado', 'Vuelve a probar el endpoint avanzado de WFS (agrega columnas de analitica si Walmart ya lo habilito).', 'Si Walmart habilita WFS avanzado', 'SOPORTE'],
   ['🛠 Mantenimiento', '🔁 Reiniciar barrido desde cero', 'Deja todos los SKUs como pendientes de consultar inventario. Gasta llamadas.', 'Casi nunca', 'CUIDADO'],

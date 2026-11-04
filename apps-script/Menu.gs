@@ -86,7 +86,8 @@ function onOpenMenu(e) {
       .addSeparator()
       .addSubMenu(ui.createMenu('🧰 Avanzado')
         .addItem('🧪 Probar todos los endpoints',     'mnu_diagEndpoints')
-        .addItem('📄 Probar paginación del catálogo', 'mnu_diagPaginacion')))
+        .addItem('📄 Probar paginación del catálogo', 'mnu_diagPaginacion')
+        .addItem('🗂️ Probar taxonomía de categorías', 'mnu_taxonomia')))
 
     .addSubMenu(ui.createMenu('🛠 Mantenimiento')
       .addItem('🧩 Reintentar WFS avanzado',          'mnu_resetWfs')
@@ -199,6 +200,15 @@ function mnu_registrarEstado() {
     'CVA: ' + v.cvaSkus + ' SKUs, ' + v.cvaBases + ' sin el -MSI\n' +
     'Errores en las ultimas 24 h: ' + v.erroresLog24h + '\n\n' +
     'Quedo arriba en la hoja ' + ESTADO_HOJA + '.');
+}
+
+/** Menu: Diagnostico > Avanzado > Probar taxonomia de Walmart */
+function mnu_taxonomia() {
+  var r = bajarTaxonomia_();
+  try { logRun_('TAXONOMIA', r.filas, 0, (r.ok ? 'OK' : 'ERROR') + ' · ' + r.resumen.join(' | ')); } catch (e) {}
+  dialogo_(r.ok ? '🗂️ Taxonomía de Walmart bajada' : '🗂️ Taxonomía de Walmart: no se pudo',
+    (r.ok ? r.filas + ' tipos de producto guardados en la hoja ' + TAXONOMIA_HOJA + '.\n\n'
+          : 'Walmart no la entregó. Esto contestó:\n\n') + r.resumen.join('\n'));
 }
 
 function mnu_consumo() {
