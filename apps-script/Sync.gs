@@ -342,6 +342,11 @@ function syncMain() {
                  WM_CONFIG.SHEET_BLOQUEADOS + '": ' + eMot.message);
     }
 
+    // Taxonomia oficial de Walmart (Taxonomia.gs): sola, con el catalogo, en try aparte.
+    if (tocaCatalogo) {
+      try { taxonomiaAuto_(); } catch (eTax) { Logger.log('  \u26a0 Taxonomia: ' + eTax.message); }
+    }
+
     invalidateCache_();
 
     const elapsed = ((Date.now() - t0) / 1000).toFixed(1);

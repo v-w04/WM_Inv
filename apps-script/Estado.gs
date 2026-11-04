@@ -28,7 +28,8 @@ var ESTADO_COLS = [
   'bloqueadosHoja', 'noPublicadosHoja', 'wfsLlegadas',
   'cvaSkus', 'cvaBases', 'cvaPublicados', 'cvaBasesPublicadas',
   'llamadasRestantes', 'minDesdeSync', 'minDesdeCatalogo',
-  'erroresLog24h', 'saltadasLog24h', 'syncLogFilas', 'ultimoLog', 'nota'
+  'erroresLog24h', 'saltadasLog24h', 'syncLogFilas', 'ultimoLog',
+  'taxonomia', 'ultimoAviso', 'nota'
 ];
 
 /** Cuenta todo lo que va en la fila. Devuelve {columna: valor}. */
@@ -87,6 +88,9 @@ function estadoCalcular_() {
   v.wfsLlegadas = filas(WM_CONFIG.SHEET_LLEGADAS);
 
   try { v.llamadasRestantes = fetchRestantes_(); } catch (e) { v.llamadasRestantes = ''; }
+  var pr = PropertiesService.getScriptProperties();
+  v.taxonomia = pr.getProperty('TAX_ESTADO') || 'sin intentar';
+  v.ultimoAviso = pr.getProperty('AVISO_ULTIMO') || '';
 
   var props = PropertiesService.getScriptProperties();
   var ahora = Date.now();

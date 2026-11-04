@@ -75,3 +75,24 @@ function escribirTaxonomia_(filas) {
   sh.getRange(1, 1, vals.length, enc.length).setValues(vals);
   if (antes > vals.length) sh.getRange(vals.length + 1, 1, antes - vals.length, enc.length).clearContent();
 }
+
+/**
+ * Corre sola dentro del sync de catalogo (no hay que tocar ningun menu).
+ * Reintenta cada 6 h hasta que Walmart la entregue; ya entregada, se
+ * refresca cada 7 dias. El resultado queda en Sync_Log (TAXONOMIA) y en la
+ * columna taxonomia de la hoja Estado.
+ */
+function taxonomiaAuto_() {
+  var p = PropertiesService.getScriptProperties();
+  var ult = Number(p.getProperty('TAX_ULTIMO') || 0);
+  var yaOk = p.getProperty('TAX_OK') === '1';
+  var esperaMin = yaOk ? 7 * 24 * 60 : 6 * 60;
+  if (ult && (Date.now() - ult) / 60000 < esperaMin) return null;
+  p.setProperty('TAX_ULTIMO', String(Date.now()));
+  var r = bajarTaxonomia_();
+  p.setProperty('TAX_OK', r.ok ? '1' : '0');
+  var txt = (r.ok ? 'OK ' + r.filas + ' tipos' : 'ERROR') + ' \u00b7 ' + r.resumen.join(' | ');
+  p.setProperty('TAX_ESTADO', txt.slice(0, 400));
+  logRun_('TAXONOMIA', r.filas, 0, txt.slice(0, 400));
+  return r;
+}

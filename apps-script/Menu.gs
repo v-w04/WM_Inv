@@ -112,6 +112,13 @@ function aviso_(msg, seg) {
 }
 
 function dialogo_(titulo, cuerpo) {
+  // Todo aviso queda en Sync_Log y en la hoja Estado (columna ultimoAviso):
+  // asi se lee ahi y no hay que copiarlo.
+  try {
+    var linea = (String(titulo) + ' \u00b7 ' + String(cuerpo)).replace(/\s+/g, ' ').slice(0, 450);
+    PropertiesService.getScriptProperties().setProperty('AVISO_ULTIMO', linea);
+    logRun_('AVISO', 0, 0, linea);
+  } catch (eLog) {}
   try { SpreadsheetApp.getUi().alert(titulo, cuerpo, SpreadsheetApp.getUi().ButtonSet.OK); }
   catch (e) { Logger.log(titulo + '\n' + cuerpo); }
 }
