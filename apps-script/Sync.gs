@@ -181,6 +181,17 @@ function syncMain() {
     const fuera = skusExcluidos_(bloq, items.length);
     const nFuera = Object.keys(fuera).length;
 
+    /* Categoría (shelf) corregida por familia de SKU (Categorias.gs).
+       Lo que dice Walmart queda intacto en shelfWalmart. En try aparte:
+       si falla, el shelf se escribe como lo manda Walmart.             */
+    let notaShelf = '';
+    try {
+      const nShelf = corregirShelf_(items);
+      if (nShelf) notaShelf = ' \u00b7 categor\u00edas corregidas: ' + nShelf;
+    } catch (eShelf) {
+      Logger.log('  \u26a0 No pude corregir las categor\u00edas: ' + eShelf.message);
+    }
+
     // Merge: una fila por SKU del catálogo, con WFS e inventario propio
     const rows = items.map(function(it){
       const w = wfsBySku[it.sku] || {};
@@ -338,7 +349,7 @@ function syncMain() {
     Logger.log('✅ syncMain OK: ' + rows.length + ' SKUs (' + conWfs + ' en WFS) en ' + elapsed + 's' +
                ' · quedan ' + fetchRestantes_() + ' llamadas hoy');
     logRun_('syncMain', rows.length, elapsed,
-            conWfs + ' en WFS' + (tocaCatalogo ? ' · catálogo completo' : ' · solo WFS') + notaLlegadas);
+            conWfs + ' en WFS' + (tocaCatalogo ? ' · catálogo completo' : ' · solo WFS') + notaLlegadas + notaShelf);
     registrarEstado_('syncMain', tocaCatalogo ? 'catálogo completo' : 'solo WFS');
     return {
       count: rows.length, wfs: conWfs, elapsedSec: elapsed,
@@ -769,6 +780,8 @@ const MASTER_COLS_BASE = [
   'productName', 'productType', 'shelfCompleto', 'wpid', 'mart', 'offerId',
   // ── Resto de WFS (esto sí lo trae el endpoint legacy) ──
   'wfsEnMano', 'wfsReservado', 'wfsEstado', 'wfsTipoNodo', 'wfsActualizado',
+  // Lo que Walmart manda como shelf, sin tocar (la columna shelf va corregida)
+  'shelfWalmart',
 ];
 
 /** Solo con /v3/wfs/inventory habilitado. Con legacy vienen vacías. */
@@ -790,7 +803,7 @@ function getMasterCols_() {
 /** Campos que vienen de /v3/items — los únicos que se pueden releer de la hoja */
 const CAMPOS_CATALOGO = [
   'sku', 'shelf', 'upc', 'gtin', 'price', 'currency', 'publishedStatus',
-  'productName', 'productType', 'shelfCompleto', 'wpid', 'mart',
+  'productName', 'productType', 'shelfCompleto', 'wpid', 'mart', 'shelfWalmart',
   // Vienen de la API igual que los de arriba, así que también hay que
   // releerlos de la hoja. Si no estuvieran aquí, las 3 de cada 4
   // corridas que NO bajan el catálogo los dejarían en blanco.
