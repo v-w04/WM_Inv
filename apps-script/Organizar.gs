@@ -77,20 +77,19 @@ function orgHojas_() {
  */
 var ORG_GUIA_MENU = [
   ['General', '📸 Registrar estado ahora', 'Agrega una fila arriba de la hoja Estado con las cuentas de este momento (totales, WFS, bloqueados, CVA, errores). El sync ya lo hace solo.', 'Si quieres la foto ya, sin esperar al sync', 'A VECES'],
+  ['General', '📋 Refrescar lista de no publicados', 'Rehace No_Publicados desde Inventario y escribe en Bloqueados el motivo que da Walmart. No gasta llamadas.', 'Cuando quieras ver que sigue sin publicar', 'DIARIO'],
+  ['General', '💰 ¿Dónde está el dinero parado?', 'Resumen de SKUs sin publicar por motivo y cuanto dinero hay parado. No gasta llamadas.', 'Para decidir que republicar primero', 'DIARIO'],
+  ['General', '🔄 Sincronizar ahora (catálogo + WFS)', 'Baja el catalogo de Walmart y el stock de WFS y actualiza la hoja Inventario. Es lo mismo que hace solo el trigger.', 'Cuando quieras datos frescos ya', 'A VECES'],
   ['General', '🗂️ Ordenar hojas e índice', 'Pone colores, orden, encabezados, filtros y formato de precio/fecha, rehace el Indice y esta guia, BORRA respaldos y temporales, y manda al final (sin borrarlas) las hojas que parecen sin uso.', 'Cuando aparezca una hoja nueva o de vez en cuando', 'CUIDADO'],
   ['General', '🔗 Abrir el dashboard', 'Abre la pagina del dashboard.', 'Cuando lo quieras ver', 'DIARIO'],
 
-  ['📋 Publicación', '📋 Refrescar lista de no publicados', 'Rehace No_Publicados desde Inventario y escribe en Bloqueados el motivo que da Walmart. No gasta llamadas.', 'Cuando quieras ver que sigue sin publicar', 'DIARIO'],
-  ['📋 Publicación', '💰 ¿Dónde está el dinero parado?', 'Resumen de SKUs sin publicar por motivo y cuanto dinero hay parado. No gasta llamadas.', 'Para decidir que republicar primero', 'DIARIO'],
+  ['📊 Ver estado', '📈 Avance del barrido', 'Cuantos SKUs ya tienen inventario revisado y cuantos faltan.', 'Para ver como va el barrido', 'DIARIO'],
+  ['📊 Ver estado', '📞 Llamadas usadas hoy', 'Cuantas llamadas a la API van hoy y cuantas quedan (contador de la cuenta que abre el menu).', 'Si el sync se saltea por presupuesto', 'A VECES'],
+  ['📊 Ver estado', '⏱ Triggers activos (mi cuenta)', 'Lista los triggers de TU cuenta de Google. Si el sync lo instalo otra cuenta, aqui sale vacio y es normal.', 'Si dudas de que algo este corriendo', 'SOPORTE'],
+  ['📊 Ver estado', '🔐 Seguridad del dashboard', 'Dice si el dashboard tiene contrasena puesta (solo lee, no muestra nada secreto).', 'Para confirmar que esta protegido', 'SOPORTE'],
 
-  ['🔄 Sincronizar', '🔄 Catálogo + WFS  (~80 seg)', 'Baja el catalogo de Walmart y el stock de WFS y actualiza la hoja Inventario. Es lo mismo que hace solo el trigger.', 'Cuando quieras datos frescos ya', 'A VECES'],
-  ['🔄 Sincronizar', '📦 Inventario propio  (un lote)', 'Consulta el inventario propio de un lote de SKUs (los nuevos primero, luego los mas viejos).', 'Normalmente solo (cada 30 min)', 'A VECES'],
-  ['🔄 Sincronizar', '📚 Forzar catálogo completo ahora', 'Baja el catalogo completo de la API, no solo lo que ya esta en la hoja. Gasta mas llamadas.', 'Si sospechas que faltan o sobran SKUs', 'A VECES'],
-
-  ['📊 Estado', '📈 Avance del barrido', 'Cuantos SKUs ya tienen inventario revisado y cuantos faltan.', 'Para ver como va el barrido', 'DIARIO'],
-  ['📊 Estado', '📞 Llamadas usadas hoy', 'Cuantas llamadas a la API van hoy y cuantas quedan (contador de la cuenta que abre el menu).', 'Si el sync se saltea por presupuesto', 'A VECES'],
-  ['📊 Estado', '⏱ Triggers activos (mi cuenta)', 'Lista los triggers de TU cuenta de Google. Si el sync lo instalo otra cuenta, aqui sale vacio y es normal.', 'Si dudas de que algo este corriendo', 'SOPORTE'],
-  ['📊 Estado', '🔐 Seguridad del dashboard', 'Dice si el dashboard tiene contrasena puesta (solo lee, no muestra nada secreto).', 'Para confirmar que esta protegido', 'SOPORTE'],
+  ['🔄 Más sincronización', '📦 Inventario propio  (un lote)', 'Consulta el inventario propio de un lote de SKUs (los nuevos primero, luego los mas viejos).', 'Normalmente solo (cada 30 min)', 'A VECES'],
+  ['🔄 Más sincronización', '📚 Forzar catálogo completo ahora', 'Baja el catalogo completo de la API, no solo lo que ya esta en la hoja. Gasta mas llamadas.', 'Si sospechas que faltan o sobran SKUs', 'A VECES'],
 
   ['⏱ Corridas automáticas', '▶️ Instalar / reinstalar triggers', 'Borra los triggers viejos de TU cuenta y crea los del sync (catalogo + WFS y barrido de inventario). Si otra cuenta ya los tiene, avisa antes para no duplicar.', 'Una vez, o si cambias la hora o dejaron de correr', 'SOPORTE'],
   ['⏱ Corridas automáticas', '🛑 Quitar triggers', 'Apaga el sync automatico de tu cuenta.', 'Solo si quieres pararlo', 'CUIDADO'],

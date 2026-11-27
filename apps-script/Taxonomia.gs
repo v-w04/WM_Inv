@@ -19,19 +19,23 @@ var TAXONOMIA_HOJA = 'Categorias_Walmart';
 var TAXONOMIA_VERSION_DOC = '5.0.20260829-12_49_39';   // la mas nueva que documenta Walmart
 
 function bajarTaxonomia_() {
-  var intentos = [
-    { nombre: 'sin version', qs: {} },
-    { nombre: 'version ' + TAXONOMIA_VERSION_DOC, qs: { version: TAXONOMIA_VERSION_DOC } }
-  ];
+  var V1 = TAXONOMIA_VERSION_DOC, V2 = '5.0.20260803-17_50_56';
+  var intentos = [];
+  [V1, V2].forEach(function (v) {
+    ['MP_ITEM', 'item', 'MP_WFS_ITEM'].forEach(function (f) {
+      intentos.push({ nombre: 'items/' + f + ' ' + v, ruta: '/v3/items/taxonomy', qs: { feedType: f, version: v } });
+    });
+    intentos.push({ nombre: 'utilities/MP_ITEM ' + v, ruta: '/v3/utilities/taxonomy', qs: { feedType: 'MP_ITEM', version: v } });
+  });
   var resumen = [];
   for (var i = 0; i < intentos.length; i++) {
     if (!gastarFetch_()) { resumen.push('sin presupuesto de llamadas'); break; }
-    var url = getBaseUrl() + '/v3/items/taxonomy' + toQs_(intentos[i].qs);
+    var url = getBaseUrl() + intentos[i].ruta + toQs_(intentos[i].qs);
     try {
       var resp = UrlFetchApp.fetch(url, { method: 'get', headers: wmHeaders_(), muteHttpExceptions: true });
       var code = resp.getResponseCode();
       var txt = resp.getContentText() || '';
-      resumen.push(intentos[i].nombre + ': HTTP ' + code + ' ' + txt.slice(0, 160).replace(/\s+/g, ' '));
+      resumen.push(intentos[i].nombre + ': HTTP ' + code + ' ' + txt.slice(0, 90).replace(/\s+/g, ' '));
       if (code >= 200 && code < 300) {
         var filas = aplanarTaxonomia_(JSON.parse(txt));
         if (filas.length) {
@@ -41,7 +45,7 @@ function bajarTaxonomia_() {
         resumen.push('  respuesta sin tipos de producto reconocibles');
       }
     } catch (e) {
-      resumen.push(intentos[i].nombre + ': ERROR ' + e.message);
+      resumen.push(intentos[i].nombre + ': FALLO ' + e.message);
     }
   }
   return { ok: false, filas: 0, resumen: resumen };
@@ -84,15 +88,15 @@ function escribirTaxonomia_(filas) {
  */
 function taxonomiaAuto_() {
   var p = PropertiesService.getScriptProperties();
-  var ult = Number(p.getProperty('TAX_ULTIMO') || 0);
-  var yaOk = p.getProperty('TAX_OK') === '1';
+  var ult = Number(p.getProperty('TAX2_ULTIMO') || 0);
+  var yaOk = p.getProperty('TAX2_OK') === '1';
   var esperaMin = yaOk ? 7 * 24 * 60 : 6 * 60;
   if (ult && (Date.now() - ult) / 60000 < esperaMin) return null;
-  p.setProperty('TAX_ULTIMO', String(Date.now()));
+  p.setProperty('TAX2_ULTIMO', String(Date.now()));
   var r = bajarTaxonomia_();
-  p.setProperty('TAX_OK', r.ok ? '1' : '0');
-  var txt = (r.ok ? 'OK ' + r.filas + ' tipos' : 'ERROR') + ' \u00b7 ' + r.resumen.join(' | ');
+  p.setProperty('TAX2_OK', r.ok ? '1' : '0');
+  var txt = (r.ok ? 'OK ' + r.filas + ' tipos' : 'SIN DATOS') + ' \u00b7 ' + r.resumen.join(' | ');
   p.setProperty('TAX_ESTADO', txt.slice(0, 400));
-  logRun_('TAXONOMIA', r.filas, 0, txt.slice(0, 400));
+  logRun_('TAXONOMIA', r.filas, 0, txt.slice(0, 900));
   return r;
 }

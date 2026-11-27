@@ -41,30 +41,26 @@ function onOpenMenu(e) {
   const ui = SpreadsheetApp.getUi();
 
   ui.createMenu('⚡ WM Inventario')
-    // ── Arriba, sin entrar a ningún submenú: lo que más se usa ─────
+    // ── Arriba, sin entrar a ningún submenú: lo de todos los días ──
     .addItem('📸 Registrar estado ahora',             'mnu_registrarEstado')
+    .addItem('📋 Refrescar lista de no publicados',   'mnu_refrescarNoPub')
+    .addItem('💰 ¿Dónde está el dinero parado?',      'mnu_resumenPub')
+    .addItem('🔄 Sincronizar ahora (catálogo + WFS)', 'mnu_syncMain')
     .addItem('🗂️ Ordenar hojas e índice',             'mnu_ordenarLibro')
     .addItem('🔗 Abrir el dashboard',                 'mnu_abrirDashboard')
     .addSeparator()
 
-    // ── Lo de todos los días ──────────────────────────────────────
-    .addSubMenu(ui.createMenu('📋 Publicación')
-      .addItem('📋 Refrescar lista de no publicados', 'mnu_refrescarNoPub')
-      .addItem('💰 ¿Dónde está el dinero parado?',    'mnu_resumenPub'))
-
-    .addSubMenu(ui.createMenu('🔄 Sincronizar')
-      .addItem('🔄 Catálogo + WFS  (~80 seg)',        'mnu_syncMain')
-      .addItem('📦 Inventario propio  (un lote)',     'mnu_chunk')
-      .addSeparator()
-      .addItem('📚 Forzar catálogo completo ahora',   'mnu_forzarCatalogo'))
-
-    .addSubMenu(ui.createMenu('📊 Estado')
+    // ── Submenús: ver cómo va todo y lo que se usa menos ──────────
+    .addSubMenu(ui.createMenu('📊 Ver estado')
       .addItem('📈 Avance del barrido',               'mnu_progreso')
       .addItem('📞 Llamadas usadas hoy',              'mnu_consumo')
       .addItem('⏱ Triggers activos (mi cuenta)',      'mnu_triggers')
       // Solo LEE: no muestra el hash ni permite cambiar nada.
       .addItem('🔐 Seguridad del dashboard',          'mnu_estadoPassword'))
-    .addSeparator()
+
+    .addSubMenu(ui.createMenu('🔄 Más sincronización')
+      .addItem('📦 Inventario propio  (un lote)',     'mnu_chunk')
+      .addItem('📚 Forzar catálogo completo ahora',   'mnu_forzarCatalogo'))
 
     // ── Lo que se usa poco ────────────────────────────────────────
     // ⚠️ NO poner aquí nada que toque credenciales ni la contraseña del
